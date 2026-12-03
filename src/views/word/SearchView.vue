@@ -1,6 +1,5 @@
 <template>
   <div class="content-medium">
-    <p class="text-center small">Engish - Polish Piotrowski+Saloni/FreeDict dictionary: <span class="keyword">{{ wordStr }}</span></p>
     <div v-if="translation && translation.definition" class="text-left small">
       <div v-for="line in translation.definition.split('\n')">
         {{ line }}
@@ -31,6 +30,7 @@
           <label for="translations" class="form-label mt-4 required">translations</label>
           <input type="text" name="translations" v-model="form.translations" class="form-control">
         </div>
+        <p><span v-if="translationLoading" role="status">Translating...</span>&nbsp;</p>
         <div v-for="error in errors" class="invalid-feedback" style="display: block;">
           {{ error }}
         </div>
@@ -48,14 +48,19 @@
 </template>
 
 <script>
+import { APISettings } from '@/store'
 import loadFindFlashcards from '@/composable/findFlashcards'
-import loadFindTranslation from '@/composable/findTranslation'
-import findWords from '@/composable/findWords'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 export default {
   name: 'wordsSearch',
+  computed: {
+    phrase() {
+      const query = this.$route.query.q
+      return typeof query === 'string' ? query : ''
+    }
+  },
   data() {
     return {
       errors: [],
@@ -68,6 +73,8 @@ export default {
       message: null,
       pickedWordId: null,
       translation: '',
+      translationLoading: false,
+      translationRequestId: 0,
       username: null,
       wordStr: '',
       words: [],
@@ -86,8 +93,36 @@ export default {
       if (this.username) {
         this.loadFlashcards()
       }
-      this.loadTranslation()
-      this.loadWords()
+    }
+  },
+  watch: {
+    phrase: {
+      immediate: true,
+      async handler(phrase) {
+        const requestId = ++this.translationRequestId
+        this.translation = ''
+        this.form.translations = ''
+        this.error = ''
+        this.translationLoading = !!phrase
+        if (!phrase) return
+
+        try {
+          const response = await fetch(`${APISettings.APIUrl}/translation/translate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source_language: 'en', destination_language: 'pl', phrase }),
+          })
+          if (!response.ok) throw new Error(`Translation failed (${response.status})`)
+          const text = await response.text()
+          if (this.translationRequestId !== requestId) return
+          this.translation = response.headers.get('content-type')?.includes('application/json') ? JSON.parse(text) : text
+          this.form.translations = typeof this.translation === 'string' ? this.translation : (this.translation?.translation ?? '')
+        } catch (error) {
+          if (this.translationRequestId === requestId) this.error = error.message
+        } finally {
+          if (this.translationRequestId === requestId) this.translationLoading = false
+        }
+      }
     }
   },
   methods: {
@@ -99,23 +134,6 @@ export default {
         this.errors.push(error)
       }
       this.flashcards = flashcards
-    },
-    async loadTranslation() {
-      const error = ref(null)
-      const { translation, findTranslation } = loadFindTranslation(error)
-      findTranslation(this.wordStr)
-      if (error.value) {
-        this.errors.push(error)
-      }
-      this.translation = translation
-    },
-    async loadWords() {
-      const { words, error, loadFindWords } = findWords(this.wordStr)
-      loadFindWords()
-      if (error.value) {
-        this.errors.push(error)
-      }
-      this.words = words
     },
     async addFlascard(submitEvent) {
       submitEvent.preventDefault()

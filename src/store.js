@@ -5,5 +5,5 @@ export const store = reactive({
 })
 
 export const APISettings = reactive({
-  APIUrl: process.env.VUE_APP_API_URL || "http://localhost:8000/api/v2"
+  APIUrl: process.env.VUE_APP_API_URL || "http://10.60.180.91:8000/api/v2"
 })
