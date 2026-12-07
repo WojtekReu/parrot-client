@@ -19,34 +19,12 @@
         </li>
       </ul>
     </div>
-    <div v-if="translation && translation.definition" class="text-left small">
-      <div class="text-center">Engish - Polish Piotrowski+Saloni/FreeDict dictionary</div>
-      <div v-for="line in translation.definition.split('\n')">
-        {{ line }}
-      </div>
-    </div>
-    <div v-if="synsets.synsets">
-      <p class="text-center mt-4">NLTK WordNet definitions</p>
-      <ol>
-        <li v-for="synset in synsets.synsets" :key="synset.name" class="word-element">
-          <input type="radio" :id="synset.name" :value="synset.name" v-model="synsetRadio">
-          {{ synset.name }} - {{ synset.definition }}<br>
-          <span class="translation">{{ synset.pol }}</span>
-        </li>
-      </ol>
-    </div>
     <div v-if="sentences.length > 0">
       <p class="text-center mt-4">Sentences</p>
       <p v-for="sentence in sentences" :key="sentence.id">
         <input type="checkbox" :value="sentence.id" v-model="sentencesChecked">
         {{ sentence.sentence }}
       </p>
-    </div>
-    <div v-if="synsets.synsets || translation" class="form-row mt-2 bottom-5">
-      <h2>Flashcard</h2>
-      <label for="translation" class="form-label required size-20">translation</label>
-      <input type="text" name="translation" v-model="translationField" class="form-control size-50">
-      <input type="button" value="Add flashcard" class="btn btn-warning" @click="createFlashcard">
     </div>
   </div>
 </template>
@@ -56,7 +34,6 @@ import loadAddFlashcard from '@/composable/addFlashcard'
 import loadFindFlashcards from '@/composable/findFlashcards'
 import loadFindSentences from '@/composable/findSentences'
 import loadFindTranslation from '@/composable/findTranslation'
-import loadFindSynsets from '@/composable/synsets'
 import loadUpdateFlashcardSentences from '@/composable/updateFlashcardSentences'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -65,7 +42,6 @@ export default {
   data() {
     return {
       sentencesChecked: [],
-      synsetRadio: '',
       translationField: '',
       word: '',
     }
@@ -73,7 +49,6 @@ export default {
   setup() {
     const error = ref(null)
     const { translation, findTranslation } = loadFindTranslation(error)
-    const { synsets, findSynsets } = loadFindSynsets(error)
     const { flashcards, findFlashcards } = loadFindFlashcards(error)
     const { sentences, findSentences } = loadFindSentences(error)
     const { flashcard, message, addFlashcard } = loadAddFlashcard()
@@ -85,10 +60,8 @@ export default {
       flashcard,
       translation,
       sentences,
-      synsets,
       addFlashcard,
       findTranslation,
-      findSynsets,
       findFlashcards,
       findSentences,
       updateFlashcardSentences,
@@ -105,7 +78,6 @@ export default {
     clear() {
       this.word = ''
       this.flashcards = []
-      this.synsets = {}
       this.translation = {}
       this.sentences = []
     },
@@ -113,7 +85,6 @@ export default {
       if (this.word) {
         this.findFlashcards(this.word)
         this.findTranslation(this.word)
-        this.findSynsets(this.word)
         this.findSentences(this.word)
       }
     },
@@ -126,13 +97,6 @@ export default {
     }
   },
   watch: {
-    synsetRadio () {
-      this.synsets.synsets.forEach(synset => {
-        if (this.synsetRadio == synset.name) {
-          this.translationField = synset.pol
-        }
-      })
-    },
     flashcard () {
       this.flashcards.push(this.flashcard)
       if (this.sentencesChecked.length > 0) {

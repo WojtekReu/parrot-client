@@ -78,6 +78,7 @@ export default {
       username: null,
       wordStr: '',
       words: [],
+      maxSentencesNumber: 5,
     }
   },
   setup() {
@@ -137,66 +138,60 @@ export default {
     },
     async addFlascard(submitEvent) {
       submitEvent.preventDefault()
-        this.error = ""
-        const requestOptions = {
+      this.errors = []
+      this.message = null
+
+      try {
+        const response = await fetch(`${APISettings.APIUrl}/flashcards/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({keyword: this.form.keyword, translations: [this.form.translations]}),
+          body: JSON.stringify({ keyword: this.form.keyword, translations: [this.form.translations] }),
           credentials: "include",
-        }
-        await fetch(process.env.VUE_APP_API_URL + "/flashcards/", requestOptions)
-          .then(response => response.json())
-          .then(data => {
-            this.flashcard = data
-            const wordIds = []
-            this.words.forEach(el => {
-              wordIds.push(el.id)
-            })
-            const requestOptions1 = {
-              method: "POST",
-              credentials: "include",
-              headers: { "Content-Type": "application/json"},
-              body: JSON.stringify({"disconnect_ids": [], "word_ids": wordIds})
-            }
-            fetch(process.env.VUE_APP_API_URL + "/flashcards/" + data.id + "/words", requestOptions1)
+        })
+        if (!response.ok) throw new Error(`Flashcard save failed (${response.status})`)
 
-            if (this.pickedWordId !== null) {
-              const requestOptions2 = {
-                credentials: "include",
-              }
-              fetch(process.env.VUE_APP_API_URL + "/words/" + this.pickedWordId + "/sentences", requestOptions2)
-                .then(response => response.json())
-                .then(data => {
-                  const sentenceIds = []
-                  data.forEach(element => {
-                    sentenceIds.push(element.id)
-                  });
-                  const sentencesLength = sentenceIds.length
-                  if (sentencesLength > 0) {
-                    const requestOptions3 = {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({"disconnect_ids": [], "sentence_ids": sentenceIds}),
-                      credentials: "include",
-                    }
-                    fetch(process.env.VUE_APP_API_URL + "/flashcards/" + this.flashcard.id + "/sentences", requestOptions3)
-                  }
-                  this.message = `Saved translation '${this.flashcard.translations}' for word '${this.flashcard.keyword}' and ${sentencesLength} sentences.`
-                })
-            }
+        this.flashcard = await response.json()
+        const wordIds = this.words.map(word => word.id)
+        try {
+          const wordResponse = await fetch(`${APISettings.APIUrl}/flashcards/${this.flashcard.id}/words`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ disconnect_ids: [], word_ids: wordIds }),
           })
-          .catch(err => this.errors.push(err.message))
+          if (!wordResponse.ok) throw new Error(`Word association failed (${wordResponse.status})`)
+        } catch (error) {
+          this.errors.push(error.message)
+        }
+
+        const sentenceResponse = await fetch(
+          `${APISettings.APIUrl}/sentences/search?q=${encodeURIComponent(this.form.keyword)}`,
+          { credentials: "include" }
+        )
+        if (!sentenceResponse.ok) throw new Error(`Sentence search failed (${sentenceResponse.status})`)
+
+        const sentences = await sentenceResponse.json()
+        const sentenceIds = sentences.slice(0, this.maxSentencesNumber).map(sentence => sentence.id)
+        if (sentenceIds.length > 0) {
+          const relationResponse = await fetch(`${APISettings.APIUrl}/flashcards/${this.flashcard.id}/sentences`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ disconnect_ids: [], sentence_ids: sentenceIds }),
+            credentials: "include",
+          })
+          if (!relationResponse.ok) throw new Error(`Sentence association failed (${relationResponse.status})`)
+        }
+
+        this.message = `Saved translation '${this.flashcard.translations}' for word '${this.flashcard.keyword}' and ${sentenceIds.length} sentences.`
+      } catch (error) {
+        this.errors.push(error.message)
+      }
     }
   },
 }
 </script>
 
 <style>
-.keyword {
-  font-weight: bold;
-  color: maroon;
-}
-
 .word-element {
   text-align: left;
 }
