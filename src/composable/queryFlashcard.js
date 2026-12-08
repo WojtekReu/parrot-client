@@ -46,19 +46,25 @@ const queryFlashcard = () => {
   }
 
   const deleteFlashcard = async (flashcardId) => {
-    await fetch(
-    `${APISettings.APIUrl}/flashcards/${flashcardId}`,
-      {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
+    error.value = null
+    try {
+      const response = await fetch(
+        `${APISettings.APIUrl}/flashcards/${flashcardId}`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
       }
-    ) 
-    .then(response => response.json())
-    .then(data => {
+
       window.location = '/flashcards'
-    })
-    .catch(err => error.value = err.message)
+    } catch (err) {
+      error.value = err.message
+    }
   }
 
   return { flashcard, error, getFlashcard, updateFlashcard, deleteFlashcard }

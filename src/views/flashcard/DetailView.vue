@@ -65,8 +65,7 @@ export default {
       this.showDelete = true
     },
     async deleteFlashcardConfirm() {
-      this.deleteFlashcard(this.flashcard.id)
-      window.location = "/flashcards"
+      await this.deleteFlashcard(this.flashcard.id)
     },
     cancelDeleteAction() {
       this.showDelete = false
