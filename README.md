@@ -10,6 +10,8 @@ npm install
 npm run serve
 ```
 
+To use `parrot.local`, map it to `127.0.0.1` in your local hosts file (for example, add `127.0.0.1 parrot.local`). Open `http://parrot.local:<port>`, replacing `<port>` with the port shown by Vue CLI (normally `8080`). Restart the development server after changing its configuration.
+
 ### Compiles and minifies for production
 ```
 npm run build

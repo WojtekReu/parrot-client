@@ -3,29 +3,35 @@ import { ref } from 'vue'
 const loadAddBook = () => {
   const book = ref({})
   const message = ref({})
-  let status = null
 
-  const addBook = async (form) => {
+  const addBook = async (form, file) => {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("title", form.title)
+    formData.append("author", form.author)
+    message.value = {
+      text: "Uploading book...",
+      type: "loading",
+    }
+
     await fetch(
-      `${process.env.VUE_APP_API_URL}/books/`,
+      `${process.env.VUE_APP_API_URL}/books/upload`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({title: form.title, author: form.author}),
+        body: formData,
         credentials: "include",
       }
     )
       .then(response => {
-        status = response.status
-        return response.json()
+        return response.json().then(data => ({ response, data }))
       })
-      .then(data => {
-        if (status === 201) {
-          message.value.text = "Added new book. Now you can upload book content."
+      .then(({ response, data }) => {
+        if (response.ok) {
+          message.value.text = "Book uploaded successfully."
           message.value.type = "success"
           book.value = data
         } else {
-          message.value.text = data.detail
+          message.value.text = data.detail || "Unable to upload book."
           message.value.type = "error"
         }
       })
