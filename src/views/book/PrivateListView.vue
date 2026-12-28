@@ -3,6 +3,9 @@
   <div v-if="error">
     {{ error }}
   </div>
+  <div v-if="processError">
+    {{ processError }}
+  </div>
   <div v-if="username">
     <div v-if="books.items && books.items.length > 0">
       <table class="book-list">
@@ -13,6 +16,7 @@
           <th>Sentences</th>
           <th>Words</th>
           <th>Reading</th>
+          <th>Status</th>
         </tr>
         <tr v-for="(book, index) in books.items" :key="book.id">
           <td>{{ index + 1 }}</td>
@@ -21,6 +25,10 @@
           <td>{{ book.sentences_count }}</td>
           <td>{{ book.words_count }}</td>
           <td><input type="checkbox" :value="book.id" v-model="currentlyReading" @change="updateBook"></td>
+          <td>
+            <button v-if="book.status === 'loaded'" @click="startProcessing(book.id)">process</button>
+            <span v-else>{{ book.status }}</span>
+          </td>
         </tr>
       </table>
     </div>
@@ -40,6 +48,7 @@
 <script>
 import getBooks from '@/composable/getBooks'
 import getCurrentlyReading from '@/composable/getCurrentlyReading'
+import createBookProcessor from '@/composable/processBook'
 import updateCurrentlyReading from '@/composable/updateCurrentlyReading'
 import Book from '@/components/book/Element'
 
@@ -55,10 +64,11 @@ export default {
   },
   setup() {
     const { books, error, load } = getBooks(true)
-    
+    const { processBook: requestProcessBook, error: processError } = createBookProcessor()
+
     load()
 
-    return { books, error }
+    return { books, error, load, requestProcessBook, processError }
   },
   mounted() {
     const { currentlyReading, error, loadCurrentlyReading } = getCurrentlyReading()
@@ -72,6 +82,11 @@ export default {
   methods: {
     async updateBook(event) {
       this.update(event.target.value, event.target.checked)
+    },
+    async startProcessing(bookId) {
+      if (await this.requestProcessBook(bookId)) {
+        await this.load()
+      }
     }
   }
 }
