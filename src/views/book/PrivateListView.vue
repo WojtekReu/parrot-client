@@ -26,7 +26,7 @@
           <td>{{ book.words_count }}</td>
           <td><input type="checkbox" :value="book.id" v-model="currentlyReading" @change="updateBook"></td>
           <td>
-            <button v-if="book.status === 'loaded'" @click="startProcessing(book.id)">process</button>
+            <button v-if="book.status === 'loaded'" @click="startProcessing(book)">process</button>
             <span v-else>{{ book.status }}</span>
           </td>
         </tr>
@@ -83,9 +83,9 @@ export default {
     async updateBook(event) {
       this.update(event.target.value, event.target.checked)
     },
-    async startProcessing(bookId) {
-      if (await this.requestProcessBook(bookId)) {
-        await this.load()
+    async startProcessing(book) {
+      if (await this.requestProcessBook(book.id)) {
+        book.status = 'processing'
       }
     }
   }
