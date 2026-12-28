@@ -1,12 +1,14 @@
-FROM node:latest as build-stage
-ENV VUE_APP_API_URL "parrot-web"
+FROM node:latest AS build-stage
+ENV VUE_APP_API_URL="http://parrot.local:8000/"
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm install
+
 COPY ./ .
 RUN npm run build
 
-FROM nginx as production-stage
+FROM nginx AS production-stage
 RUN mkdir /app
 COPY --from=build-stage /app/dist /app
 COPY nginx.conf /etc/nginx/nginx.conf

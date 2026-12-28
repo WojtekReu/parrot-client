@@ -7,7 +7,7 @@
     <div v-if="books.items && books.items.length > 0">
       <table class="book-list">
         <tr>
-          <th>Count</th>
+          <th>Pos</th>
           <th>Title</th>
           <th>Author</th>
           <th>Sentences</th>

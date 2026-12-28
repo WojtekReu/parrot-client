@@ -2,6 +2,9 @@ const { defineConfig } = require('@vue/cli-service')
 const webpack = require('webpack')
 
 module.exports = defineConfig({
+  devServer: {
+    allowedHosts: ['parrot.local'],
+  },
   configureWebpack: {
     plugins: [
       new webpack.DefinePlugin({
