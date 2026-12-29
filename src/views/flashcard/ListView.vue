@@ -3,18 +3,22 @@
   <div class="mt-4" v-if="username">
     <div v-if="flashcards">
       <table id="flashcards">
-        <tr>
-          <th>count</th>
-          <th>flashcards</th>
-          <th>translations</th>
-        </tr>
-        <tr v-for="(flashcard, index) in flashcards.items" :key="flashcard.id">
-          <td>{{ index + 1 }}</td>
-          <td><router-link :to="{ name: 'flashcard', params: { id: flashcard.id }}">{{ flashcard.keyword }}</router-link></td>
-          <td>
-            <div v-for="translation in flashcard.translations">{{ translation }}</div>
-          </td>
-        </tr>
+        <thead>
+          <tr>
+            <th>count</th>
+            <th>flashcards</th>
+            <th>translations</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(flashcard, index) in flashcards.items" :key="flashcard.id">
+            <td>{{ index + 1 }}</td>
+            <td><router-link :to="{ name: 'flashcard', params: { id: flashcard.id }}">{{ flashcard.keyword }}</router-link></td>
+            <td>
+              <div v-for="translation in flashcard.translations">{{ translation }}</div>
+            </td>
+          </tr>
+        </tbody>
       </table>
       <div class="pagination-container">
         <span v-if="flashcards.page > 1"><a :href="'?page=' + (flashcards.page - 1) + '&size=' + flashcards.size" class="pagination-page">&lt;&lt;</a></span>

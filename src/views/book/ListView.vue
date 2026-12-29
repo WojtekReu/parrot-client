@@ -4,16 +4,20 @@
     {{ error }}
   </div>
   <table class="book-list">
-    <tr>
-      <th>Count</th>
-      <th>Title</th>
-      <th>Author</th>
-      <th>Sentences</th>
-      <th>Words</th>
-    </tr>
-    <tr v-for="(book, index) in books.items" :key="book.id">
-      <Book :book="book" :count="index + 1"/>
-    </tr>
+    <thead>
+      <tr>
+        <th>Count</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Sentences</th>
+        <th>Words</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="(book, index) in books.items" :key="book.id">
+        <Book :book="book" :count="index + 1"/>
+      </tr>
+    </tbody>
   </table>
 </template>
 

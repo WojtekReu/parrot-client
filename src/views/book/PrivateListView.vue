@@ -9,27 +9,31 @@
   <div v-if="username">
     <div v-if="books.items && books.items.length > 0">
       <table class="book-list">
-        <tr>
-          <th>Pos</th>
-          <th>Title</th>
-          <th>Author</th>
-          <th>Sentences</th>
-          <th>Words</th>
-          <th>Reading</th>
-          <th>Status</th>
-        </tr>
-        <tr v-for="(book, index) in books.items" :key="book.id">
-          <td>{{ index + 1 }}</td>
-          <td><router-link :to="{ name: 'book', params: { id: book.id }}">{{ book.title }}</router-link></td>
-          <td>{{ book.author }}</td>
-          <td>{{ book.sentences_count }}</td>
-          <td>{{ book.words_count }}</td>
-          <td><input type="checkbox" :value="book.id" v-model="currentlyReading" @change="updateBook"></td>
-          <td>
-            <button v-if="book.status === 'loaded'" @click="startProcessing(book)">process</button>
-            <span v-else>{{ book.status }}</span>
-          </td>
-        </tr>
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Sentences</th>
+            <th>Words</th>
+            <th>Reading</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(book, index) in books.items" :key="book.id">
+            <td>{{ index + 1 }}</td>
+            <td><router-link :to="{ name: 'book', params: { id: book.id }}">{{ book.title }}</router-link></td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.sentences_count }}</td>
+            <td>{{ book.words_count }}</td>
+            <td><input type="checkbox" :value="book.id" v-model="currentlyReading" @change="updateBook"></td>
+            <td>
+              <button v-if="book.status === 'loaded'" @click="startProcessing(book)">process</button>
+              <span v-else>{{ book.status }}</span>
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
     <div v-else>
