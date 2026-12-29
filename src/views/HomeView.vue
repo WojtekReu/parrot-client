@@ -13,37 +13,45 @@
       </li>
       <li>
 	Add the search engine address<br>
-	<RouterLink to="/words/search?q=%s">http://localhost:8080/words/search?q=%s</RouterLink><br>
-	to your web browser (e.g. Firefox) and set this new entry as default search engine for your browser.<br>
-        <img src="/img/1_Screenshot_Firefox.jpg" alt="Screenshot for Edytuj wyszukiwarkę">
+	<RouterLink to="/words/search?q=%s">https://parrot.reu.pl/words/search?q=%s</RouterLink><br>
+        Configure your ReadEra app to use parrot.reu.pl as translator. Click "Więcej" ("More") to configure translator in ReadEra app.<br>
+        <img src="/img/Screenshot1.jpg" alt="Screenshot 1 from ReadEra app">
       </li>
       <li>
-        Before you can add new flashcard click "więcej" to configure translator<br>
-        <img src="/img/2_Screenshot_ReadEra.jpg" alt="1 Screenshot ReadEra">
+        Next click "DOSTOSUJ".<br>
+        <img src="/img/Screenshot2.jpg" alt="Screenshot 2 from ReadEra app">
       </li>
       <li>
-        Click "DOSTOSUJ"<br>
-        <img src="/img/3_Screenshot_ReadEra.jpg" alt="2 Screenshot ReadEra">
+        Choose "Tłumacz" to configure translator link.<br>
+        <img src="/img/Screenshot3.jpg" alt="Screenshot 3 from ReadEra app">
       </li>
       <li>
-        Click "Tłumacz"<br>
-        <img src="/img/4_Screenshot_ReadEra.jpg" alt="3 Screenshot ReadEra">
+        Choose your browser you want to use and tab "Edycja".<br>
+        <img src="/img/Screenshot4.jpg" alt="Screenshot 4 from ReadEra app">
       </li>
       <li>
-        Click "DODAJ APLIKACJĘ"<br>
-        <img src="/img/5_Screenshot_ReadEra.jpg" alt="4 Screenshot ReadEra">
+        ReadEra has defined translators. Find "Własna wartość" field and click "Edycja".<br>
+        <img src="/img/Screenshot5.jpg" alt="Screenshot 5 from ReadEra app">
       </li>
       <li>
-        Choose Firefox or browser where have you configured search engine.<br>
-        <img src="/img/6_Screenshot_ReadEra.jpg" alt="5 Screenshot ReadEra">
+        Write here link for translator: "https://parrot.reu.pl/words/search?q={text}&amp;lang={lang}" and click "ZACHOWAJ".<br>
+        <img src="/img/Screenshot6.jpg" alt="Screenshot 6 from ReadEra app">
       </li>
       <li>
-        Now you can click "Przetłumacz" to tranlate word and add to flashcards<br>
-        <img src="/img/2_Screenshot_ReadEra.jpg" alt="1 Screenshot ReadEra">
+        Now everytime when you want to translate some phrase, click "Przetłumacz".<br>
+        <img src="/img/Screenshot6a.jpg" alt="Screenshot 7 from ReadEra app">
       </li>
       <li>
-        Now you can add flashcard to your list<br>
-        <img src="/img/7_Screenshot_Firefox.jpg" alt="Screenshot add definition to your flashcards">
+        You will be redirected to website translation. If you see "Translating..." that means server is working.<br>
+        <img src="/img/Screenshot7.jpg" alt="Screenshot 8 from ReadEra app">
+      </li>
+      <li>
+        Translation result is in the second text field. You can change it and save as your flashcard.<br>
+        <img src="/img/Screenshot8.jpg" alt="Screenshot 9 from ReadEra app">
+      </li>
+      <li>
+        Flashcard is created, and 2 sentences has been found with this word.<br>
+        <img src="/img/Screenshot9.jpg" alt="Screenshot 10 from ReadEra app">
       </li>
       <li>
         When you want to practice words go <RouterLink to="/account/books">Book list</RouterLink>

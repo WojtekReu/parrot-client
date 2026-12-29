@@ -1,5 +1,7 @@
 # client
 
+Client connects to `parrot.local` API on specified port. Register a user and log in to use client. Without NLTK library book processing is disabled. Translations is used by TranslateGemma model working on API side.
+
 ## Project setup
 ```
 npm install
